@@ -28,7 +28,7 @@ pnpm add @image2url/next
 ### Pages Router (`/pages/api/upload.ts`)
 
 ```typescript
-import { createUploadHandler } from '@image2url/next';
+import { createUploadHandler } from "@image2url/next";
 
 export const config = {
   api: {
@@ -39,14 +39,14 @@ export const config = {
 const handler = createUploadHandler({
   // Optional: API key for Image2Url service
   apiKey: process.env.IMAGE2URL_API_KEY,
-  
+
   // Enable CORS for browser uploads
   allowCors: true,
-  allowedDomains: ['localhost:3000', 'yourdomain.com'],
-  
+  allowedDomains: ["localhost:3000", "yourdomain.com"],
+
   // File size limit
-  maxUploadSize: '5MB',
-  
+  maxUploadSize: "5MB",
+
   // Request timeout
   timeoutMs: 30000,
 });
@@ -57,12 +57,12 @@ export default handler;
 ### App Router (`/app/api/upload/route.ts`)
 
 ```typescript
-import { createUploadHandler } from '@image2url/next';
-import { NextRequest } from 'next/server';
+import { createUploadHandler } from "@image2url/next";
+import { NextRequest } from "next/server";
 
 const handler = createUploadHandler({
   allowCors: true,
-  maxUploadSize: '5MB',
+  maxUploadSize: "5MB",
   apiKey: process.env.IMAGE2URL_API_KEY,
 });
 
@@ -72,49 +72,45 @@ export { handler as POST, handler as OPTIONS };
 ### Advanced Configuration
 
 ```typescript
-import { createUploadHandler, UploadError } from '@image2url/next';
-import { verifyAuthToken } from '../lib/auth';
+import { createUploadHandler, UploadError } from "@image2url/next";
+import { verifyAuthToken } from "../lib/auth";
 
 const handler = createUploadHandler({
   // Authentication
   auth: async (request) => {
-    const token = request.headers.get('authorization');
+    const token = request.headers.get("authorization");
     if (!token) {
-      throw new UploadError('Missing authorization header', 'FORBIDDEN', 403);
+      throw new UploadError("Missing authorization header", "FORBIDDEN", 403);
     }
-    
+
     const user = await verifyAuthToken(token);
     if (!user) {
-      throw new UploadError('Invalid token', 'FORBIDDEN', 403);
+      throw new UploadError("Invalid token", "FORBIDDEN", 403);
     }
-    
+
     // Attach user info to request for later use
     request.user = user;
   },
-  
+
   // CORS configuration
   allowCors: true,
-  allowedDomains: [
-    'localhost:3000',
-    'yourdomain.com',
-    '*.yourdomain.com'
-  ],
-  
+  allowedDomains: ["localhost:3000", "yourdomain.com", "*.yourdomain.com"],
+
   // Upload configuration
-  maxUploadSize: '10MB',
+  maxUploadSize: "10MB",
   timeoutMs: 45000,
-  
+
   // Custom upstream service
-  uploadUrl: 'https://your-custom-upload-service.com/upload',
-  
+  uploadUrl: "https://your-custom-upload-service.com/upload",
+
   // Custom headers
   headers: {
-    'User-Agent': 'MyApp/1.0',
-    'X-API-Version': 'v1'
+    "User-Agent": "MyApp/1.0",
+    "X-API-Version": "v1",
   },
-  
+
   // Debug mode (development only)
-  debug: process.env.NODE_ENV === 'development',
+  debug: process.env.NODE_ENV === "development",
 });
 
 export default handler;
@@ -133,21 +129,21 @@ Creates a Next.js API route handler for image uploads.
 ```typescript
 interface CreateUploadHandlerOptions {
   // Authentication
-  apiKey?: string;                              // API key for Image2Url service
-  auth?: (request: Request) => Promise<void> | void;  // Custom auth middleware
-  
+  apiKey?: string; // API key for Image2Url service
+  auth?: (request: Request) => Promise<void> | void; // Custom auth middleware
+
   // Upload configuration
-  uploadUrl?: string;                           // Custom upload endpoint
-  maxUploadSize?: string | number;              // Max file size (e.g., '5MB', 10485760)
-  timeoutMs?: number;                           // Request timeout in milliseconds
-  
+  uploadUrl?: string; // Custom upload endpoint
+  maxUploadSize?: string | number; // Max file size (e.g., '5MB', 10485760)
+  timeoutMs?: number; // Request timeout in milliseconds
+
   // Security
-  allowedDomains?: string[];                    // Allowed CORS origins
-  allowCors?: boolean;                          // Enable CORS headers
-  
+  allowedDomains?: string[]; // Allowed CORS origins
+  allowCors?: boolean; // Enable CORS headers
+
   // Customization
-  headers?: Record<string, string>;             // Additional HTTP headers
-  debug?: boolean;                              // Enable debug logging
+  headers?: Record<string, string>; // Additional HTTP headers
+  debug?: boolean; // Enable debug logging
 }
 ```
 
@@ -171,27 +167,30 @@ const handler = createUploadHandler({
 #### Custom Authentication
 
 ```typescript
-import jwt from 'jsonwebtoken';
+import jwt from "jsonwebtoken";
 
 const handler = createUploadHandler({
   auth: async (request) => {
-    const token = request.headers.get('authorization')?.replace('Bearer ', '');
-    
+    const token = request.headers.get("authorization")?.replace("Bearer ", "");
+
     if (!token) {
-      throw new UploadError('No token provided', 'UNAUTHORIZED', 401);
+      throw new UploadError("No token provided", "UNAUTHORIZED", 401);
     }
-    
+
     try {
       const decoded = jwt.verify(token, process.env.JWT_SECRET!);
-      if (!decoded || typeof decoded !== 'object') {
-        throw new Error('Invalid token');
+      if (!decoded || typeof decoded !== "object") {
+        throw new Error("Invalid token");
       }
-      
+
       // You can attach user info to the request
       (request as any).user = decoded;
-      
     } catch (error) {
-      throw new UploadError('Invalid authentication token', 'UNAUTHORIZED', 401);
+      throw new UploadError(
+        "Invalid authentication token",
+        "UNAUTHORIZED",
+        401,
+      );
     }
   },
 });
@@ -200,24 +199,24 @@ const handler = createUploadHandler({
 #### Database-Based Authentication
 
 ```typescript
-import { getUserBySessionToken } from '../lib/users';
+import { getUserBySessionToken } from "../lib/users";
 
 const handler = createUploadHandler({
   auth: async (request) => {
-    const sessionToken = request.headers.get('x-session-token');
-    
+    const sessionToken = request.headers.get("x-session-token");
+
     if (!sessionToken) {
-      throw new UploadError('Session token required', 'UNAUTHORIZED', 401);
+      throw new UploadError("Session token required", "UNAUTHORIZED", 401);
     }
-    
+
     const user = await getUserBySessionToken(sessionToken);
     if (!user || !user.isActive) {
-      throw new UploadError('Invalid or expired session', 'UNAUTHORIZED', 401);
+      throw new UploadError("Invalid or expired session", "UNAUTHORIZED", 401);
     }
-    
+
     // Check user permissions
     if (!user.canUpload) {
-      throw new UploadError('Upload permission denied', 'FORBIDDEN', 403);
+      throw new UploadError("Upload permission denied", "FORBIDDEN", 403);
     }
   },
 });
@@ -229,7 +228,7 @@ const handler = createUploadHandler({
 
 ```typescript
 const handler = createUploadHandler({
-  allowCors: true,  // Allows all origins
+  allowCors: true, // Allows all origins
 });
 ```
 
@@ -239,10 +238,10 @@ const handler = createUploadHandler({
 const handler = createUploadHandler({
   allowCors: true,
   allowedDomains: [
-    'localhost:3000',           // Development
-    'yourdomain.com',          // Production
-    '*.yourdomain.com',        // Subdomains
-    'staging.yourdomain.com'   // Staging
+    "localhost:3000", // Development
+    "yourdomain.com", // Production
+    "*.yourdomain.com", // Subdomains
+    "staging.yourdomain.com", // Staging
   ],
 });
 ```
@@ -253,9 +252,9 @@ const handler = createUploadHandler({
 
 ```typescript
 const handler = createUploadHandler({
-  maxUploadSize: '5MB',    // String notation
+  maxUploadSize: "5MB", // String notation
   // or
-  maxUploadSize: 5 * 1024 * 1024,  // Bytes
+  maxUploadSize: 5 * 1024 * 1024, // Bytes
 });
 ```
 
@@ -265,12 +264,12 @@ const handler = createUploadHandler({
 const handler = createUploadHandler({
   // Default: Image2Url service
   // uploadUrl: undefined,
-  
+
   // Custom service
-  uploadUrl: 'https://your-cdn-provider.com/upload',
-  
+  uploadUrl: "https://your-cdn-provider.com/upload",
+
   // Internal service
-  uploadUrl: 'http://localhost:3001/internal-upload',
+  uploadUrl: "http://localhost:3001/internal-upload",
 });
 ```
 
@@ -279,10 +278,10 @@ const handler = createUploadHandler({
 ```typescript
 const handler = createUploadHandler({
   headers: {
-    'User-Agent': 'MyApp/1.0.0',
-    'X-API-Version': 'v2',
-    'X-Request-ID': () => generateRequestId(),  // Dynamic values
-    'X-Forwarded-For': process.env.FORWARDED_IP,
+    "User-Agent": "MyApp/1.0.0",
+    "X-API-Version": "v2",
+    "X-Request-ID": () => generateRequestId(), // Dynamic values
+    "X-Forwarded-For": process.env.FORWARDED_IP,
   },
 });
 ```
@@ -291,10 +290,10 @@ const handler = createUploadHandler({
 
 ```typescript
 const handler = createUploadHandler({
-  timeoutMs: 30000,  // 30 seconds
-  
+  timeoutMs: 30000, // 30 seconds
+
   // Longer timeout for large files
-  timeoutMs: 120000,  // 2 minutes
+  timeoutMs: 120000, // 2 minutes
 });
 ```
 
@@ -303,13 +302,13 @@ const handler = createUploadHandler({
 The handler provides comprehensive error handling with appropriate HTTP status codes:
 
 ```typescript
-import { UploadError } from '@image2url/next';
+import { UploadError } from "@image2url/next";
 
 // In custom auth middleware
-throw new UploadError('File too large', 'SIZE_EXCEEDED', 413);
-throw new UploadError('Invalid file type', 'TYPE_NOT_ALLOWED', 415);
-throw new UploadError('Rate limit exceeded', 'RATE_LIMITED', 429);
-throw new UploadError('Service unavailable', 'SERVICE_UNAVAILABLE', 503);
+throw new UploadError("File too large", "SIZE_EXCEEDED", 413);
+throw new UploadError("Invalid file type", "TYPE_NOT_ALLOWED", 415);
+throw new UploadError("Rate limit exceeded", "RATE_LIMITED", 429);
+throw new UploadError("Service unavailable", "SERVICE_UNAVAILABLE", 503);
 ```
 
 ### Error Response Format
@@ -323,15 +322,15 @@ throw new UploadError('Service unavailable', 'SERVICE_UNAVAILABLE', 503);
 
 ### Common Error Codes
 
-| Code | Status | Description |
-|------|--------|-------------|
-| `METHOD_NOT_ALLOWED` | 405 | HTTP method not supported |
-| `FORBIDDEN` | 403 | Origin not allowed or auth failed |
-| `TYPE_NOT_ALLOWED` | 415 | File type not supported |
-| `SIZE_EXCEEDED` | 413 | File too large |
-| `VALIDATION_FAILED` | 400 | General validation error |
-| `SERVER_ERROR` | 500 | Internal server error |
-| `SERVICE_UNAVAILABLE` | 502 | Upstream service unavailable |
+| Code                  | Status | Description                       |
+| --------------------- | ------ | --------------------------------- |
+| `METHOD_NOT_ALLOWED`  | 405    | HTTP method not supported         |
+| `FORBIDDEN`           | 403    | Origin not allowed or auth failed |
+| `TYPE_NOT_ALLOWED`    | 415    | File type not supported           |
+| `SIZE_EXCEEDED`       | 413    | File too large                    |
+| `VALIDATION_FAILED`   | 400    | General validation error          |
+| `SERVER_ERROR`        | 500    | Internal server error             |
+| `SERVICE_UNAVAILABLE` | 502    | Upstream service unavailable      |
 
 ## 🎨 Usage Examples
 
@@ -339,7 +338,7 @@ throw new UploadError('Service unavailable', 'SERVICE_UNAVAILABLE', 503);
 
 ```typescript
 // pages/api/upload.ts
-import { createUploadHandler } from '@image2url/next';
+import { createUploadHandler } from "@image2url/next";
 
 export const config = {
   api: {
@@ -349,7 +348,7 @@ export const config = {
 
 export default createUploadHandler({
   allowCors: true,
-  maxUploadSize: '5MB',
+  maxUploadSize: "5MB",
   apiKey: process.env.IMAGE2URL_API_KEY,
 });
 ```
@@ -358,9 +357,9 @@ export default createUploadHandler({
 
 ```typescript
 // pages/api/upload.ts
-import { createUploadHandler, UploadError } from '@image2url/next';
-import { rateLimit } from '../lib/rate-limit';
-import { logUpload } from '../lib/analytics';
+import { createUploadHandler, UploadError } from "@image2url/next";
+import { rateLimit } from "../lib/rate-limit";
+import { logUpload } from "../lib/analytics";
 
 export const config = {
   api: {
@@ -371,77 +370,76 @@ export const config = {
 const handler = createUploadHandler({
   // Authentication
   auth: async (request) => {
-    const token = request.headers.get('authorization')?.replace('Bearer ', '');
+    const token = request.headers.get("authorization")?.replace("Bearer ", "");
     if (!token) {
-      throw new UploadError('Authentication required', 'UNAUTHORIZED', 401);
+      throw new UploadError("Authentication required", "UNAUTHORIZED", 401);
     }
-    
+
     // Verify JWT token
     const user = await verifyJWT(token);
     if (!user) {
-      throw new UploadError('Invalid token', 'UNAUTHORIZED', 401);
+      throw new UploadError("Invalid token", "UNAUTHORIZED", 401);
     }
-    
+
     // Rate limiting
     const canUpload = await rateLimit(user.id);
     if (!canUpload) {
-      throw new UploadError('Rate limit exceeded', 'RATE_LIMITED', 429);
+      throw new UploadError("Rate limit exceeded", "RATE_LIMITED", 429);
     }
-    
+
     // Attach user for logging
     (request as any).user = user;
   },
-  
+
   // Security
   allowCors: true,
   allowedDomains: [
-    'localhost:3000',
-    'app.yourdomain.com',
-    'admin.yourdomain.com'
+    "localhost:3000",
+    "app.yourdomain.com",
+    "admin.yourdomain.com",
   ],
-  
+
   // Configuration
-  maxUploadSize: '10MB',
+  maxUploadSize: "10MB",
   timeoutMs: 60000,
   apiKey: process.env.IMAGE2URL_API_KEY,
-  
+
   // Custom headers
   headers: {
-    'X-App-Version': process.env.APP_VERSION,
-    'X-Request-ID': () => crypto.randomUUID(),
+    "X-App-Version": process.env.APP_VERSION,
+    "X-Request-ID": () => crypto.randomUUID(),
   },
-  
+
   // Debug mode
-  debug: process.env.NODE_ENV === 'development',
+  debug: process.env.NODE_ENV === "development",
 });
 
 // Add logging middleware
 export default async (req: any, res: any) => {
   const startTime = Date.now();
-  
+
   try {
     const result = await handler(req, res);
-    
+
     // Log successful upload
     await logUpload({
       userId: req.user?.id,
       fileSize: req.fileSize,
       duration: Date.now() - startTime,
-      status: 'success'
+      status: "success",
     });
-    
+
     return result;
-    
   } catch (error) {
     // Log failed upload
     await logUpload({
       userId: req.user?.id,
       fileSize: req.fileSize,
       duration: Date.now() - startTime,
-      status: 'error',
-      error: error instanceof Error ? error.message : 'Unknown error'
+      status: "error",
+      error: error instanceof Error ? error.message : "Unknown error",
     });
-    
+
     throw error;
   }
 };
@@ -451,7 +449,7 @@ export default async (req: any, res: any) => {
 
 ```typescript
 // pages/api/upload.ts
-import { createUploadHandler, UploadError } from '@image2url/next';
+import { createUploadHandler, UploadError } from "@image2url/next";
 
 export const config = {
   api: {
@@ -462,31 +460,33 @@ export const config = {
 export default createUploadHandler({
   // Choose upload service based on file type or user preference
   uploadUrl: async (req) => {
-    const fileType = req.headers.get('content-type')?.split(';')[0];
-    const userPreference = req.headers.get('x-upload-preference');
-    
-    if (userPreference === 'cdn') {
-      return 'https://my-cdn.com/upload';
+    const fileType = req.headers.get("content-type")?.split(";")[0];
+    const userPreference = req.headers.get("x-upload-preference");
+
+    if (userPreference === "cdn") {
+      return "https://my-cdn.com/upload";
     }
-    
-    if (fileType?.includes('png')) {
-      return 'https://png-processor.com/upload';
+
+    if (fileType?.includes("png")) {
+      return "https://png-processor.com/upload";
     }
-    
-    return process.env.IMAGE2URL_UPLOAD_URL || 'https://www.image2url.com/api/upload';
+
+    return (
+      process.env.IMAGE2URL_UPLOAD_URL || "https://www.image2url.com/api/upload"
+    );
   },
-  
+
   // Service-specific authentication
   headers: async (req) => {
     const service = await determineService(req);
-    
+
     switch (service) {
-      case 'cdn':
-        return { 'X-CDN-API-Key': process.env.CDN_API_KEY };
-      case 'png-processor':
-        return { 'Authorization': `Bearer ${process.env.PNG_API_KEY}` };
+      case "cdn":
+        return { "X-CDN-API-Key": process.env.CDN_API_KEY };
+      case "png-processor":
+        return { Authorization: `Bearer ${process.env.PNG_API_KEY}` };
       default:
-        return { 'x-api-key': process.env.IMAGE2URL_API_KEY };
+        return { "x-api-key": process.env.IMAGE2URL_API_KEY };
     }
   },
 });
@@ -516,14 +516,14 @@ The package is fully typed. Import types for enhanced development experience:
 import type {
   CreateUploadHandlerOptions,
   UpstreamResponse,
-  UploadError
-} from '@image2url/next';
+  UploadError,
+} from "@image2url/next";
 
 // Type your custom handler options
 const options: CreateUploadHandlerOptions = {
-  maxUploadSize: '5MB',
+  maxUploadSize: "5MB",
   allowCors: true,
-  allowedDomains: ['localhost:3000'],
+  allowedDomains: ["localhost:3000"],
 };
 ```
 

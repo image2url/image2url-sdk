@@ -27,22 +27,16 @@ pnpm add @image2url/react
 ## 🚀 Quick Start
 
 ```tsx
-import React from 'react';
-import { useImageUpload } from '@image2url/react';
+import React from "react";
+import { useImageUpload } from "@image2url/react";
 
 function ImageUploader() {
-  const {
-    upload,
-    isUploading,
-    progress,
-    previewUrl,
-    url,
-    error
-  } = useImageUpload({
-    endpoint: '/api/upload',
-    onSuccess: (uploadedUrl) => console.log('Success:', uploadedUrl),
-    onError: (err) => console.error('Error:', err.message)
-  });
+  const { upload, isUploading, progress, previewUrl, url, error } =
+    useImageUpload({
+      endpoint: "/api/upload",
+      onSuccess: (uploadedUrl) => console.log("Success:", uploadedUrl),
+      onError: (err) => console.error("Error:", err.message),
+    });
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -63,13 +57,9 @@ function ImageUploader() {
         onChange={handleFileChange}
         disabled={isUploading}
       />
-      
-      {isUploading && (
-        <div className="progress">
-          Uploading: {progress}%
-        </div>
-      )}
-      
+
+      {isUploading && <div className="progress">Uploading: {progress}%</div>}
+
       {previewUrl && (
         <img
           src={previewUrl}
@@ -77,13 +67,9 @@ function ImageUploader() {
           style={{ maxWidth: 200, maxHeight: 200 }}
         />
       )}
-      
-      {error && (
-        <div className="error">
-          Error: {error.message}
-        </div>
-      )}
-      
+
+      {error && <div className="error">Error: {error.message}</div>}
+
       {url && (
         <div className="result">
           <h4>Uploaded!</h4>
@@ -109,39 +95,39 @@ The main hook that provides image upload functionality.
 ```typescript
 interface UseImageUploadOptions {
   // Core configuration
-  endpoint?: string;              // Upload endpoint (default: '/api/image2url')
-  uploadFieldName?: string;        // Form field name (default: 'file')
+  endpoint?: string; // Upload endpoint (default: '/api/image2url')
+  uploadFieldName?: string; // Form field name (default: 'file')
   headers?: Record<string, string>; // Custom HTTP headers
-  
+
   // Preview and UX
-  preview?: boolean;               // Generate local preview (default: true)
-  
+  preview?: boolean; // Generate local preview (default: true)
+
   // Validation limits
   limits?: {
-    maxSize?: string;             // e.g., '5MB', '2GB'
-    allowedTypes?: string[];      // e.g., ['image/jpeg', 'image/png']
-    maxWidth?: number;            // Maximum width in pixels
-    maxHeight?: number;           // Maximum height in pixels
+    maxSize?: string; // e.g., '5MB', '2GB'
+    allowedTypes?: string[]; // e.g., ['image/jpeg', 'image/png']
+    maxWidth?: number; // Maximum width in pixels
+    maxHeight?: number; // Maximum height in pixels
   };
-  
+
   // Image optimization
   optimization?: {
-    compress?: boolean;           // Enable compression (default: true)
-    targetSize?: string;          // Target file size
-    quality?: number;             // Quality 0-1 (default: 0.8)
-    stripExif?: boolean;          // Remove EXIF data (default: true)
-    convertToWebP?: boolean;      // Convert to WebP (default: false)
+    compress?: boolean; // Enable compression (default: true)
+    targetSize?: string; // Target file size
+    quality?: number; // Quality 0-1 (default: 0.8)
+    stripExif?: boolean; // Remove EXIF data (default: true)
+    convertToWebP?: boolean; // Convert to WebP (default: false)
   };
-  
+
   // Retry configuration
   retry?: {
-    attempts?: number;            // Retry attempts (default: 3)
-    backoffMs?: number;           // Base backoff delay (default: 500ms)
+    attempts?: number; // Retry attempts (default: 3)
+    backoffMs?: number; // Base backoff delay (default: 500ms)
   };
-  
+
   // Performance
-  chunkSize?: number;             // Upload chunk size in bytes (default: 5MB)
-  
+  chunkSize?: number; // Upload chunk size in bytes (default: 5MB)
+
   // Callbacks
   onSuccess?: (url: string) => void;
   onError?: (error: Image2UrlError) => void;
@@ -153,16 +139,19 @@ interface UseImageUploadOptions {
 ```typescript
 interface UseImageUploadReturn {
   // Actions
-  upload: (file: File | Blob, options?: Partial<UseImageUploadOptions>) => Promise<UploadResult>;
+  upload: (
+    file: File | Blob,
+    options?: Partial<UseImageUploadOptions>,
+  ) => Promise<UploadResult>;
   abort: () => void;
   reset: () => void;
   revokePreview: () => void;
-  
+
   // State
   isUploading: boolean;
-  progress: number;               // 0-100
-  url?: string;                   // Final uploaded URL
-  previewUrl?: string;            // Local preview URL
+  progress: number; // 0-100
+  url?: string; // Final uploaded URL
+  previewUrl?: string; // Local preview URL
   error?: Image2UrlError;
 }
 ```
@@ -182,10 +171,10 @@ Uploads an image file.
 
 ```typescript
 interface UploadResult {
-  url: string;                    // Uploaded image URL
-  previewUrl?: string;            // Local preview URL (if generated)
-  width?: number;                 // Image width
-  height?: number;                // Image height
+  url: string; // Uploaded image URL
+  previewUrl?: string; // Local preview URL (if generated)
+  width?: number; // Image width
+  height?: number; // Image height
 }
 ```
 
@@ -198,8 +187,8 @@ await upload(file);
 // Upload with custom options
 await upload(file, {
   optimization: { quality: 0.9 },
-  limits: { maxSize: '10MB' },
-  onSuccess: (url) => console.log('Custom success:', url)
+  limits: { maxSize: "10MB" },
+  onSuccess: (url) => console.log("Custom success:", url),
 });
 ```
 
@@ -208,11 +197,11 @@ await upload(file, {
 ### Basic Image Uploader
 
 ```tsx
-import { useImageUpload } from '@image2url/react';
+import { useImageUpload } from "@image2url/react";
 
 function BasicUploader() {
   const { upload, isUploading, progress, url } = useImageUpload({
-    endpoint: '/api/upload'
+    endpoint: "/api/upload",
   });
 
   return (
@@ -226,7 +215,7 @@ function BasicUploader() {
         }}
         disabled={isUploading}
       />
-      
+
       {isUploading && <div>Progress: {progress}%</div>}
       {url && <img src={url} alt="Uploaded" />}
     </div>
@@ -237,55 +226,55 @@ function BasicUploader() {
 ### Advanced Configuration
 
 ```tsx
-import { useImageUpload } from '@image2url/react';
+import { useImageUpload } from "@image2url/react";
 
 function AdvancedUploader() {
   const { upload, error, previewUrl } = useImageUpload({
-    endpoint: '/api/upload',
+    endpoint: "/api/upload",
     headers: {
-      'Authorization': 'Bearer your-token',
-      'X-Custom-Header': 'value'
+      Authorization: "Bearer your-token",
+      "X-Custom-Header": "value",
     },
-    
+
     limits: {
-      maxSize: '5MB',
-      allowedTypes: ['image/jpeg', 'image/png'],
+      maxSize: "5MB",
+      allowedTypes: ["image/jpeg", "image/png"],
       maxWidth: 1920,
-      maxHeight: 1080
+      maxHeight: 1080,
     },
-    
+
     optimization: {
       compress: true,
       quality: 0.85,
       stripExif: true,
       convertToWebP: true,
-      targetSize: '2MB'
+      targetSize: "2MB",
     },
-    
+
     retry: {
       attempts: 5,
-      backoffMs: 1000
+      backoffMs: 1000,
     },
-    
+
     onSuccess: (url) => {
-      console.log('Upload successful:', url);
+      console.log("Upload successful:", url);
       // Maybe update your state, show notification, etc.
     },
-    
+
     onError: (error) => {
-      console.error('Upload failed:', error.code, error.message);
+      console.error("Upload failed:", error.code, error.message);
       // Handle different error types
       switch (error.code) {
-        case 'SIZE_EXCEEDED':
-          alert('File too large!');
+        case "SIZE_EXCEEDED":
+          alert("File too large!");
           break;
-        case 'TYPE_NOT_ALLOWED':
-          alert('Invalid file type!');
+        case "TYPE_NOT_ALLOWED":
+          alert("Invalid file type!");
           break;
         default:
-          alert('Upload failed: ' + error.message);
+          alert("Upload failed: " + error.message);
       }
-    }
+    },
   });
 
   return (
@@ -305,13 +294,13 @@ function AdvancedUploader() {
           }
         }}
       />
-      
+
       {error && (
         <div className="error">
           {error.message} (Code: {error.code})
         </div>
       )}
-      
+
       {previewUrl && (
         <img src={previewUrl} alt="Preview" style={{ maxWidth: 200 }} />
       )}
@@ -323,25 +312,28 @@ function AdvancedUploader() {
 ### Drag and Drop Component
 
 ```tsx
-import { useImageUpload } from '@image2url/react';
-import { useCallback } from 'react';
+import { useImageUpload } from "@image2url/react";
+import { useCallback } from "react";
 
 function DragDropUploader() {
   const { upload, isUploading, previewUrl } = useImageUpload();
-  
-  const handleDrop = useCallback(async (e: React.DragEvent) => {
-    e.preventDefault();
-    const files = Array.from(e.dataTransfer.files);
-    const imageFiles = files.filter(file => file.type.startsWith('image/'));
-    
-    if (imageFiles.length > 0) {
-      try {
-        await upload(imageFiles[0]);
-      } catch (error) {
-        // Handle error
+
+  const handleDrop = useCallback(
+    async (e: React.DragEvent) => {
+      e.preventDefault();
+      const files = Array.from(e.dataTransfer.files);
+      const imageFiles = files.filter((file) => file.type.startsWith("image/"));
+
+      if (imageFiles.length > 0) {
+        try {
+          await upload(imageFiles[0]);
+        } catch (error) {
+          // Handle error
+        }
       }
-    }
-  }, [upload]);
+    },
+    [upload],
+  );
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -352,15 +344,15 @@ function DragDropUploader() {
       onDrop={handleDrop}
       onDragOver={handleDragOver}
       style={{
-        border: '2px dashed #ccc',
-        padding: '20px',
-        textAlign: 'center'
+        border: "2px dashed #ccc",
+        padding: "20px",
+        textAlign: "center",
       }}
     >
       {isUploading ? (
         <div>Uploading...</div>
       ) : previewUrl ? (
-        <img src={previewUrl} alt="Preview" style={{ maxWidth: '100%' }} />
+        <img src={previewUrl} alt="Preview" style={{ maxWidth: "100%" }} />
       ) : (
         <div>Drop an image here</div>
       )}
@@ -372,11 +364,11 @@ function DragDropUploader() {
 ### Upload with Progress Bar
 
 ```tsx
-import { useImageUpload } from '@image2url/react';
+import { useImageUpload } from "@image2url/react";
 
 function ProgressBarUploader() {
   const { upload, isUploading, progress, error } = useImageUpload({
-    endpoint: '/api/upload'
+    endpoint: "/api/upload",
   });
 
   return (
@@ -390,24 +382,17 @@ function ProgressBarUploader() {
         }}
         disabled={isUploading}
       />
-      
+
       {isUploading && (
         <div className="progress-container">
           <div className="progress-bar">
-            <div
-              className="progress-fill"
-              style={{ width: `${progress}%` }}
-            />
+            <div className="progress-fill" style={{ width: `${progress}%` }} />
           </div>
           <span>{progress}%</span>
         </div>
       )}
-      
-      {error && (
-        <div className="error-message">
-          {error.message}
-        </div>
-      )}
+
+      {error && <div className="error-message">{error.message}</div>}
     </div>
   );
 }
@@ -419,51 +404,51 @@ The hook provides typed errors with specific codes:
 
 ```typescript
 type Image2UrlErrorCode =
-  | "TYPE_NOT_ALLOWED"     // File type not supported
-  | "SIZE_EXCEEDED"       // File too large
-  | "DIMENSION_EXCEEDED"  // Image dimensions too large
-  | "VALIDATION_FAILED"   // General validation error
-  | "NETWORK_ERROR"       // Network connectivity issue
-  | "RETRY_EXHAUSTED"     // All retry attempts failed
-  | "SERVER_ERROR"        // Server returned error
-  | "ABORTED"             // Upload was cancelled
+  | "TYPE_NOT_ALLOWED" // File type not supported
+  | "SIZE_EXCEEDED" // File too large
+  | "DIMENSION_EXCEEDED" // Image dimensions too large
+  | "VALIDATION_FAILED" // General validation error
+  | "NETWORK_ERROR" // Network connectivity issue
+  | "RETRY_EXHAUSTED" // All retry attempts failed
+  | "SERVER_ERROR" // Server returned error
+  | "ABORTED"; // Upload was cancelled
 ```
 
 ### Error Handling Example
 
 ```tsx
-import { useImageUpload, Image2UrlError } from '@image2url/react';
+import { useImageUpload, Image2UrlError } from "@image2url/react";
 
 function ErrorHandlingUploader() {
   const { upload, error } = useImageUpload({
-    endpoint: '/api/upload',
+    endpoint: "/api/upload",
     onError: (error: Image2UrlError) => {
       switch (error.code) {
-        case 'TYPE_NOT_ALLOWED':
-          showError('Please upload a valid image file (JPG, PNG, WebP)');
+        case "TYPE_NOT_ALLOWED":
+          showError("Please upload a valid image file (JPG, PNG, WebP)");
           break;
-        case 'SIZE_EXCEEDED':
-          showError('File is too large. Maximum size is 5MB');
+        case "SIZE_EXCEEDED":
+          showError("File is too large. Maximum size is 5MB");
           break;
-        case 'DIMENSION_EXCEEDED':
-          showError('Image resolution is too high. Maximum is 4K');
+        case "DIMENSION_EXCEEDED":
+          showError("Image resolution is too high. Maximum is 4K");
           break;
-        case 'NETWORK_ERROR':
-          showError('Network error. Please check your connection');
+        case "NETWORK_ERROR":
+          showError("Network error. Please check your connection");
           break;
-        case 'RETRY_EXHAUSTED':
-          showError('Upload failed after multiple attempts. Please try again');
+        case "RETRY_EXHAUSTED":
+          showError("Upload failed after multiple attempts. Please try again");
           break;
-        case 'SERVER_ERROR':
-          showError('Server error. Please try again later');
+        case "SERVER_ERROR":
+          showError("Server error. Please try again later");
           break;
-        case 'ABORTED':
-          showError('Upload was cancelled');
+        case "ABORTED":
+          showError("Upload was cancelled");
           break;
         default:
-          showError('Upload failed: ' + error.message);
+          showError("Upload failed: " + error.message);
       }
-    }
+    },
   });
 
   // ... rest of component
@@ -476,12 +461,12 @@ function ErrorHandlingUploader() {
 
 ```tsx
 const { upload } = useImageUpload({
-  endpoint: '/api/upload',
+  endpoint: "/api/upload",
   headers: {
-    'Authorization': 'Bearer ' + getAuthToken(),
-    'X-User-ID': userId,
-    'X-App-Version': '1.0.0'
-  }
+    Authorization: "Bearer " + getAuthToken(),
+    "X-User-ID": userId,
+    "X-App-Version": "1.0.0",
+  },
 });
 ```
 
@@ -491,11 +476,11 @@ const { upload } = useImageUpload({
 const { upload } = useImageUpload({
   optimization: {
     compress: true,
-    quality: 0.8,           // 0-1, higher = better quality
-    stripExif: true,         // Remove metadata
-    convertToWebP: false,    // Keep original format
-    targetSize: '1MB'        // Try to achieve this file size
-  }
+    quality: 0.8, // 0-1, higher = better quality
+    stripExif: true, // Remove metadata
+    convertToWebP: false, // Keep original format
+    targetSize: "1MB", // Try to achieve this file size
+  },
 });
 ```
 
@@ -504,9 +489,9 @@ const { upload } = useImageUpload({
 ```tsx
 const { upload } = useImageUpload({
   retry: {
-    attempts: 5,             // Number of retry attempts
-    backoffMs: 1000          // Base delay between retries
-  }
+    attempts: 5, // Number of retry attempts
+    backoffMs: 1000, // Base delay between retries
+  },
 });
 ```
 
@@ -523,8 +508,8 @@ import type {
   LimitsConfig,
   RetryConfig,
   Image2UrlError,
-  Image2UrlErrorCode
-} from '@image2url/react';
+  Image2UrlErrorCode,
+} from "@image2url/react";
 ```
 
 ## 📱 Browser Support
