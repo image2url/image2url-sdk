@@ -1,0 +1,91 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Release
+    runs-on: ubuntu-latest
+    if: "!contains(github.event.head_commit.message, 'skip ci')"
+    
+    permissions:
+      contents: write
+      pull-requests: write
+      id-token: write # for provenance
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+          cache: 'npm'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      - name: Run linter
+        run: npm run lint
+
+      - name: Run type check
+        run: npm run type-check
+
+      - name: Build packages
+        run: npm run build:packages
+
+      - name: Create Release Pull Request or Publish
+        id: changesets
+        uses: changesets/action@v1
+        with:
+          publish: npm run release
+          commit: 'chore: release packages'
+          title: 'chore: release packages'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Create GitHub Release
+        if: steps.changesets.outputs.published == 'true'
+        uses: actions/create-release@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: v${{ steps.changesets.outputs.publishedPackages[0].version }}
+          release_name: Release v${{ steps.changesets.outputs.publishedPackages[0].version }}
+          body: |
+            🎉 Image2Url SDK v${{ steps.changesets.outputs.publishedPackages[0].version }} has been released!
+            
+            ## Published Packages
+            ${{ steps.changesets.outputs.publishedPackages[0] }}
+            
+            ## Installation
+            \`\`\`bash
+            npm install @image2url/react @image2url/next
+            \`\`\`
+            
+            ## What's Changed
+            View the [CHANGELOG](https://github.com/your-username/image2url-sdk/blob/main/CHANGELOG.md) for detailed changes.
+            
+            ## Links
+            - [Documentation](https://github.com/your-username/image2url-sdk#readme)
+            - [NPM Packages](https://www.npmjs.com/search?q=%40image2url)
+            - [Examples](https://github.com/your-username/image2url-sdk/tree/main/examples)
+          draft: false
+          prerelease: false

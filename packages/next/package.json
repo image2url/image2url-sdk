@@ -1,0 +1,36 @@
+{
+  "name": "@image2url/next",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "dist/index.js",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "require": "./dist/cjs/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "rimraf dist && tsc -p tsconfig.json && npm run build:esm && npm run build:cjs",
+    "build:esm": "tsc -p tsconfig.json --module esnext --outDir dist/esm",
+    "build:cjs": "tsc -p tsconfig.json --module commonjs --outDir dist/cjs && echo '{\"type\":\"commonjs\"}' > dist/cjs/package.json",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "clean": "rimraf dist coverage",
+    "prepublishOnly": "npm run build"
+  },
+  "peerDependencies": {
+    "next": "^13.4.0 || ^14 || ^15"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3"
+  }
+}
